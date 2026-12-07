@@ -1,107 +1,120 @@
-<!DOCTYPE html>
-<html lang="nl">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>One night in Vegas</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap">
-<style>
-/* Fairground ticket: one search field, one ticket with four timed stops */
-:root{--bg:#fff7e8;--card:#ffffff;--ink:#1d1a3a;--muted:#5d597a;--accent:#c8102e;--bulb:#ffc423;--line:#e6dcc4;
---display:'Bungee',Impact,sans-serif;--body:'Figtree',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14122b;--card:#201d40;--ink:#f6f2ff;--muted:#b1abd4;--accent:#ff6b7d;--line:#37335f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14122b;--card:#201d40;--ink:#f6f2ff;--muted:#b1abd4;--accent:#ff6b7d;--line:#37335f;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--body)}
-main{max-width:440px;margin:0 auto;padding:24px 16px 48px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#130a12">
+  <meta name="description" content="Find your wristband schedule and light up your next stop on the One Night in Vegas venue map.">
+  <title>One Night in Vegas | Your Strip Pass</title>
+  <link rel="preload" href="vegas-strip.webp" as="image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,800;1,900&display=swap">
+  <link rel="stylesheet" href="vegas.css">
+  <script src="vegas.js" defer></script>
 </head>
 <body>
-<main>
-<style>
-h1{font:400 30px/1.1 var(--display);margin:0 0 6px;color:var(--accent)}
-.sub{margin:0 0 20px;color:var(--muted)}
-.test{display:inline-block;background:var(--bulb);color:#1d1a3a;font-weight:800;font-size:13px;border-radius:4px;padding:3px 8px;margin-bottom:14px}
-label{display:block;font-weight:600;margin-bottom:6px}
-input{width:100%;font:600 19px var(--body);padding:14px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink)}
-input:focus-visible,button:focus-visible{outline:3px solid var(--bulb);outline-offset:2px}
-</style>
-<div class="test">TESTVERSIE: de namen zijn verzonnen</div>
-<h1>Waar moet ik heen?</h1>
-<p class="sub">Tik op de kleur van jouw bandje.</p>
-<div id="picker" role="group" aria-label="Kies je kleur"></div>
+  <header class="topbar" id="top">
+    <div class="topbar-inner">
+      <a class="brand" href="#top"><span aria-hidden="true">✦</span> One Night in Vegas</a>
+      <nav aria-label="Event guide">
+        <a href="#strip-pass">Strip Pass</a>
+        <a href="#floor-plan">Floor Plan</a>
+      </nav>
+    </div>
+  </header>
 
-<style>
-#picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#picker button{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px var(--body);padding:8px 2px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;cursor:pointer}
-#picker button i{display:block;width:100%;max-width:56px;aspect-ratio:1;border-radius:50%;border:2px solid var(--muted)}
-#picker button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bulb)}
-</style>
+  <main>
+    <section class="hero" aria-labelledby="event-title">
+      <div class="marquee">
+        <div class="star" aria-hidden="true">✦</div>
+        <h1 id="event-title"><span>One Night in</span>Vegas</h1>
+        <div class="suits" aria-hidden="true">♠ <span>♥</span> ♣ <span>♦</span></div>
+      </div>
+      <p>Your wristband is your ticket to the Strip.</p>
+      <a class="primary" href="#strip-pass">Find my Strip Pass</a>
+    </section>
 
-<style>
-#ticket{margin-top:20px;background:var(--card);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
-#ticket[hidden]{display:none}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-bottom:3px dashed var(--line)}
-.head h2{margin:0;font:800 22px/1.2 var(--body);overflow-wrap:anywhere}
-.band{flex:none;text-align:center;font-weight:800;font-size:15px}
-.band i{display:block;width:92px;height:34px;border-radius:17px;border:2px solid var(--muted);margin:0 auto 4px}
-ol{list-style:none;margin:0;padding:0}
-li{display:flex;gap:16px;align-items:baseline;padding:16px;border-top:1px solid var(--line)}
-li:first-child{border-top:0}
-time{flex:none;width:118px;white-space:nowrap;font-size:16px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
-li b{font:400 19px/1.2 var(--display)}
-.free{margin:0;padding:12px 16px;border-top:3px dashed var(--line);color:var(--muted)}
-</style>
-<section id="ticket" hidden>
-<div class="head"><h2 id="who">Jouw programma</h2><div class="band"><i id="swatch"></i><span id="grp"></span></div></div>
-<ol id="plan"></ol>
-<p class="free">Buiten deze tijden ben je vrij.</p>
-</section>
-</main>
-<script>
-// ===== REPLACE WITH REAL DATA =====
-const COLORS = [["Rood","#e10600"],["Roze","#ff2d95"],["Oranje","#ff7a00"],["Goud","#ffc423"],["Limoen","#d8ff1f"],["Donkergroen","#0f7a3d"],["Mint","#3ef0a5"],["Turquoise","#12c2b9"],["Lichtblauw","#4fd0ff"],["Blauw","#1457d9"],["Donkerblauw","#0b1f66"],["Paars","#7b2fbf"],["Lila","#c04dff"],["Bordeaux","#7a0c2e"],["Bruin","#b8602a"],["Koraal","#ff8a7a"],["Beige","#d9b99b"],["Zilver","#c7ccd4"],["Wit","#ffffff"],["Zwart","#000000"]];
-const ACTIVITIES = ["Rodeo stier","LaserMaze","Casino","Kermis"];
-const FIRST = ["Sanne","Daan","Emma","Lucas","Julia","Sem","Mila","Finn","Tess","Noah","Zoë","Bram","Lotte","Jesse","Fleur","Ruben","Isa","Thijs","Noor","Levi","Sara","Mees","Yara","Gijs","Lina","Teun","Roos","Stijn","Anouk","Joris","Femke","Hugo","Maud","Jelle","Evi"];
-const INITIAL = ["A.","B.","D.","H.","J.","K.","M.","V."];
-// 265 invented people over 20 colour bands (five of 14, fifteen of 13)
-const PEOPLE = Array.from({length:265},(_, i)=>({name: FIRST[i % 35] + " " + INITIAL[i % 8], group: i % 20 + 1}));
-// ===================================
+    <div class="guide">
+      <section id="strip-pass" aria-labelledby="pass-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span aria-hidden="true">✦</span> Your itinerary</p>
+            <h2 id="pass-title">The Strip Pass</h2>
+          </div>
+          <span class="preview">Demo schedule</span>
+        </div>
+        <div class="panel picker-panel">
+          <p>Pick your wristband color to see your four timed stops.</p>
+          <div id="picker" class="picker" role="group" aria-label="Wristband colors"></div>
+          <noscript><p>Turn on JavaScript to see your wristband schedule and highlight stops on the floor plan.</p></noscript>
+        </div>
 
-// Ten slots of 15 minutes from 17:00. Colours move in pairs, so each
-// activity always has two colours and every colour does all four.
-const clock = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2,"0");
-const slotLabel = s => clock(1020 + s * 15) + " – " + clock(1035 + s * 15);
-const planFor = group => ACTIVITIES
-  .map((name, a) => ({slot: (Math.floor((group - 1) / 2) + a) % 10, name}))
-  .sort((x, y) => x.slot - y.slot);
+        <section id="ticket" class="ticket" aria-labelledby="ticket-title" hidden>
+          <div class="ticket-head">
+            <div>
+              <p class="eyebrow">Your Strip Pass</p>
+              <h3 id="ticket-title"></h3>
+            </div>
+            <span class="ticket-swatch" aria-hidden="true"></span>
+          </div>
+          <ol id="stops" class="stops"></ol>
+          <p class="ticket-note">Tap any stop to light it up on the map. Outside your four stops, you’re free to explore.</p>
+        </section>
+      </section>
 
-const $ = id => document.getElementById(id);
-function show(g){
-  $("grp").textContent = COLORS[g - 1][0];
-  $("who").textContent = "Kleur " + COLORS[g - 1][0].toLowerCase();
-  $("swatch").style.background = COLORS[g - 1][1];
-  $("plan").innerHTML = planFor(g).map(x=>"<li><time>"+slotLabel(x.slot)+"</time><b>"+x.name+"</b></li>").join("");
-  $("ticket").hidden = false;
-  document.querySelectorAll("#picker button").forEach((b,i)=>b.setAttribute("aria-pressed", i + 1 === g));
-  try{ localStorage.setItem("color", g) }catch(e){}
-}
-COLORS.forEach((c, i) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.setAttribute("aria-pressed","false");
-  const sw = document.createElement("i");
-  sw.style.background = c[1];
-  b.append(sw, c[0]);
-  b.onclick = () => { show(i + 1); $("ticket").scrollIntoView({behavior:"smooth",block:"start"}) };
-  $("picker").append(b);
-});
-try{
-  const g = +localStorage.getItem("color");
-  if(g >= 1 && g <= 20) show(g);
-}catch(e){}
-</script>
+      <section id="floor-plan" aria-labelledby="map-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span aria-hidden="true">✦</span> Venue guide</p>
+            <h2 id="map-title">Explore the Strip</h2>
+          </div>
+        </div>
+        <div class="panel map-panel">
+          <div class="timeline" id="timeline" hidden>
+            <p id="timeline-label">Pick a time slot</p>
+            <div id="slots" class="slots" role="group" aria-labelledby="timeline-label"></div>
+          </div>
+          <div class="map-message" id="map-message" role="status">Pick a wristband color to see where to go at each time.</div>
+          <div class="map-tools">
+            <div class="floors" role="group" aria-label="Venue floors">
+              <button type="button" class="floor" data-floor="ground" aria-pressed="true">Ground Floor</button>
+              <button type="button" class="floor" data-floor="basement" aria-pressed="false">Basement</button>
+            </div>
+            <a id="open-map" class="map-link" href="vegas-ground.webp" target="_blank" rel="noopener">Open full-size map</a>
+          </div>
+          <div class="map">
+            <figure class="floor-view" id="ground-map">
+              <img src="vegas-ground.webp" width="1937" height="1334" alt="Ground Floor plan showing Rodeo on the west side, the Fair on the Strip, and Casino and Laser Maze on the east side. The Laser Maze entrance is on the east end of the Strip.">
+              <span class="spot" data-stop="rodeo" aria-hidden="true"></span>
+              <span class="spot" data-stop="laser" aria-hidden="true"></span>
+              <span class="spot" data-stop="casino" aria-hidden="true"></span>
+              <span class="spot" data-stop="fair" aria-hidden="true"></span>
+            </figure>
+            <figure class="floor-view" id="basement-map" hidden>
+              <img src="vegas-basement.webp" width="1937" height="1334" alt="Basement plan showing the Memory Booth, toilets, smoking area, fridges and the theatre’s Main Stage.">
+            </figure>
+          </div>
+          <details class="map-key">
+            <summary>Map key and entrance hours</summary>
+            <ul class="legend">
+              <li><span style="--key:#edc761"></span>Food</li>
+              <li><span style="--key:#ee45a5"></span>Activities</li>
+              <li><span style="--key:#2bc6d4"></span>Music</li>
+              <li><span style="--key:#b398f1"></span>Facilities</li>
+              <li><span style="--key:#76dfac"></span>Entrances and exits</li>
+            </ul>
+            <p>The main entrance closes at 23:00. The marked west ground-floor entrance and basement entrance close at 21:00.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <a class="brand" href="#top"><span aria-hidden="true">✦</span> One Night in Vegas</a>
+    <a href="#top">Back to top</a>
+  </footer>
 </body>
 </html>
