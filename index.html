@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jouw programma</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* Fairground ticket: one search field, one ticket with four timed stops */
+:root{--bg:#fff7e8;--card:#ffffff;--ink:#1d1a3a;--muted:#5d597a;--accent:#c8102e;--bulb:#ffc423;--line:#e6dcc4;
+--display:'Bungee',Impact,sans-serif;--body:'Figtree',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14122b;--card:#201d40;--ink:#f6f2ff;--muted:#b1abd4;--accent:#ff6b7d;--line:#37335f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14122b;--card:#201d40;--ink:#f6f2ff;--muted:#b1abd4;--accent:#ff6b7d;--line:#37335f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--body)}
+main{max-width:440px;margin:0 auto;padding:24px 16px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font:400 30px/1.1 var(--display);margin:0 0 6px;color:var(--accent)}
+.sub{margin:0 0 20px;color:var(--muted)}
+.test{display:inline-block;background:var(--bulb);color:#1d1a3a;font-weight:800;font-size:13px;border-radius:4px;padding:3px 8px;margin-bottom:14px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;font:600 19px var(--body);padding:14px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--bulb);outline-offset:2px}
+</style>
+<div class="test">TESTVERSIE: de namen zijn verzonnen</div>
+<h1>Waar moet ik heen?</h1>
+<p class="sub">Typ je naam en tik hem aan.</p>
+<label for="q">Jouw naam</label>
+<input id="q" type="search" autocomplete="off" autocapitalize="words" placeholder="Bijv. Sanne">
+
+<style>
+#results{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#results button{display:flex;justify-content:space-between;gap:12px;text-align:left;font:600 17px var(--body);padding:13px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+#results span{color:var(--muted);font-weight:400;white-space:nowrap}
+#results p{margin:4px 0;color:var(--muted)}
+</style>
+<div id="results" aria-live="polite"></div>
+
+<style>
+#ticket{margin-top:20px;background:var(--card);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+#ticket[hidden]{display:none}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-bottom:3px dashed var(--line)}
+.head h2{margin:0;font:800 22px/1.2 var(--body);overflow-wrap:anywhere}
+.band{flex:none;text-align:center;font-weight:800;font-size:15px}
+.band i{display:block;width:92px;height:34px;border-radius:17px;border:2px solid var(--muted);margin:0 auto 4px}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;gap:16px;align-items:baseline;padding:16px;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+time{flex:none;width:118px;white-space:nowrap;font-size:16px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+li b{font:400 19px/1.2 var(--display)}
+.free{margin:0;padding:12px 16px;border-top:3px dashed var(--line);color:var(--muted)}
+</style>
+<section id="ticket" hidden>
+<div class="head"><h2 id="who"></h2><div class="band"><i id="swatch"></i><span id="grp"></span></div></div>
+<ol id="plan"></ol>
+<p class="free">Buiten deze tijden ben je vrij.</p>
+</section>
+</main>
+<script>
+// ===== REPLACE WITH REAL DATA =====
+const COLORS = [["Rood","#e10600"],["Blauw","#1457d9"],["Groen","#1f9d3a"],["Geel","#ffe000"],["Oranje","#ff7a00"],["Roze","#ff5fa8"],["Paars","#7b2fbf"],["Wit","#ffffff"],["Zwart","#000000"],["Grijs","#8c8c8c"],["Bruin","#7a4a21"],["Lichtblauw","#7fd0ff"],["Donkerblauw","#0b1f66"],["Lichtgroen","#a6e22e"],["Donkergroen","#0d4f2b"],["Turquoise","#12c2b9"],["Goud","#c9a227"],["Zilver","#c7ccd4"],["Bordeaux","#7a0c2e"],["Lila","#c9a0ff"]];
+const ACTIVITIES = ["Rodeo stier","LaserMaze","Casino","Kermis"];
+const FIRST = ["Sanne","Daan","Emma","Lucas","Julia","Sem","Mila","Finn","Tess","Noah","Zoë","Bram","Lotte","Jesse","Fleur","Ruben","Isa","Thijs","Noor","Levi","Sara","Mees","Yara","Gijs","Lina","Teun","Roos","Stijn","Anouk","Joris","Femke","Hugo","Maud","Jelle","Evi"];
+const INITIAL = ["A.","B.","D.","H.","J.","K.","M.","V."];
+// 265 invented people over 20 colour bands (five of 14, fifteen of 13)
+const PEOPLE = Array.from({length:265},(_, i)=>({name: FIRST[i % 35] + " " + INITIAL[i % 8], group: i % 20 + 1}));
+// ===================================
+
+// Ten slots of 15 minutes from 17:00. Colours move in pairs, so each
+// activity always has two colours and every colour does all four.
+const clock = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2,"0");
+const slotLabel = s => clock(1020 + s * 15) + " – " + clock(1035 + s * 15);
+const planFor = group => ACTIVITIES
+  .map((name, a) => ({slot: (Math.floor((group - 1) / 2) + a) % 10, name}))
+  .sort((x, y) => x.slot - y.slot);
+
+const $ = id => document.getElementById(id);
+const plain = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+function show(p){
+  $("who").textContent = p.name;
+  $("grp").textContent = COLORS[p.group - 1][0];
+  $("swatch").style.background = COLORS[p.group - 1][1];
+  $("plan").innerHTML = planFor(p.group).map(x=>"<li><time>"+slotLabel(x.slot)+"</time><b>"+x.name+"</b></li>").join("");
+  $("ticket").hidden = false;
+  $("results").textContent = "";
+  $("q").value = p.name;
+  $("q").blur();
+  try{ localStorage.setItem("me", p.name) }catch(e){}
+}
+
+$("q").addEventListener("input", () => {
+  const term = plain($("q").value), box = $("results");
+  box.textContent = "";
+  $("ticket").hidden = true;
+  if(term.length < 2) return;
+  const hits = PEOPLE.filter(p => plain(p.name).includes(term));
+  const note = text => { const n = document.createElement("p"); n.textContent = text; box.append(n) };
+  if(!hits.length) return note("Geen naam gevonden. Probeer alleen je voornaam, of vraag het bij de organisatie.");
+  hits.slice(0,8).forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = p.name;
+    const g = document.createElement("span");
+    g.textContent = COLORS[p.group - 1][0].toLowerCase();
+    b.append(g);
+    b.onclick = () => show(p);
+    box.append(b);
+  });
+  if(hits.length > 8) note("Typ verder om de lijst korter te maken.");
+});
+
+try{
+  const me = PEOPLE.find(p => p.name === localStorage.getItem("me"));
+  if(me) show(me);
+}catch(e){}
+</script>
+</body>
+</html>
