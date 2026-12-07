@@ -55,7 +55,6 @@ function showFloor(floor) {
     button.setAttribute("aria-pressed", active);
     $(`${button.dataset.floor}-map`).hidden = !active;
   }
-  $("open-map").href = `vegas-${floor}.webp`;
 }
 
 function renderMapStatus() {

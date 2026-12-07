@@ -236,6 +236,16 @@ h2 { font: 800 clamp(2.5rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: .015
 .floor { min-height: 44px; padding-inline: 12px; }
 .map-link { color: var(--gold); font-weight: 700; font-size: .875rem; padding: 8px 0; text-underline-offset: .22em; }
 .map { overflow: hidden; border: 1px solid #795844; background: #121b38; }
+.full-maps { width: min(1937px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 56px; }
+.full-maps > header { margin-bottom: 20px; }
+.full-maps h1 {
+  margin: 0 0 12px;
+  font: 800 clamp(2.75rem, 7vw, 5rem)/1 var(--display);
+  text-shadow: none;
+}
+.full-maps h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 4vw, 2.5rem); }
+.full-maps > section + section { margin-top: 40px; }
+.full-maps img { display: block; width: 100%; height: auto; }
 .floor-view { position: relative; margin: 0; animation: reveal .35s ease both; }
 .floor-view img { display: block; width: 100%; height: auto; }
 .spot {
