@@ -61,22 +61,23 @@ function renderMapStatus() {
   mapMessage.replaceChildren(title, description);
 }
 
-function showSlot(slot, navigate = false) {
+function showSlot(slot, source) {
   selectedSlot = slot;
   const activity = plan.find(stop => stop.slot === slot);
+  const activeSpot = spots.find(spot => spot.dataset.stop === activity?.id);
 
   for (const button of document.querySelectorAll("[data-slot]")) {
     button.setAttribute("aria-pressed", Number(button.dataset.slot) === slot);
   }
   for (const spot of spots) {
-    spot.classList.toggle("active", spot.dataset.stop === activity?.id);
+    spot.classList.toggle("active", spot === activeSpot);
   }
   if (activity) showFloor("ground");
   renderMapStatus();
 
-  if (navigate) {
-    $("floor-plan").scrollIntoView({ block: "start" });
-    slotButtons[slot].focus({ preventScroll: true });
+  if (source && activeSpot) {
+    if (source === "ticket") slotButtons[slot].focus({ preventScroll: true });
+    activeSpot.scrollIntoView({ block: source === "ticket" ? "center" : "nearest" });
   }
 }
 
@@ -100,7 +101,7 @@ function showBand(group, navigate = false) {
     time.textContent = slotLabel(activity.slot);
     label.textContent = activity.name;
     button.append(time, label);
-    button.addEventListener("click", () => showSlot(activity.slot, true));
+    button.addEventListener("click", () => showSlot(activity.slot, "ticket"));
     item.append(button);
     return item;
   }));
@@ -129,7 +130,7 @@ const slotButtons = Array.from({ length: SLOT_COUNT }, (_, slot) => {
   button.className = "slot";
   button.dataset.slot = slot;
   button.textContent = clock(START_MINUTES + slot * SLOT_MINUTES);
-  button.addEventListener("click", () => showSlot(slot));
+  button.addEventListener("click", () => showSlot(slot, "timeline"));
   $("slots").append(button);
   return button;
 });
