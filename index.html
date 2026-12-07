@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Jouw programma</title>
+<title>Viva Las Vegas – Kerstfeest 2027</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Fairground ticket: one search field, one ticket with four timed stops */
@@ -30,17 +30,15 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--bulb);outline-o
 </style>
 <div class="test">TESTVERSIE: de namen zijn verzonnen</div>
 <h1>Waar moet ik heen?</h1>
-<p class="sub">Typ je naam en tik hem aan.</p>
-<label for="q">Jouw naam</label>
-<input id="q" type="search" autocomplete="off" autocapitalize="words" placeholder="Bijv. Sanne">
+<p class="sub">Tik op de kleur van jouw bandje.</p>
+<div id="picker" role="group" aria-label="Kies je kleur"></div>
 
 <style>
-#results{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-#results button{display:flex;justify-content:space-between;gap:12px;text-align:left;font:600 17px var(--body);padding:13px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;cursor:pointer}
-#results span{color:var(--muted);font-weight:400;white-space:nowrap}
-#results p{margin:4px 0;color:var(--muted)}
+#picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#picker button{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px var(--body);padding:8px 2px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;cursor:pointer}
+#picker button i{display:block;width:100%;max-width:56px;aspect-ratio:1;border-radius:50%;border:2px solid var(--muted)}
+#picker button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bulb)}
 </style>
-<div id="results" aria-live="polite"></div>
 
 <style>
 #ticket{margin-top:20px;background:var(--card);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
@@ -57,14 +55,14 @@ li b{font:400 19px/1.2 var(--display)}
 .free{margin:0;padding:12px 16px;border-top:3px dashed var(--line);color:var(--muted)}
 </style>
 <section id="ticket" hidden>
-<div class="head"><h2 id="who"></h2><div class="band"><i id="swatch"></i><span id="grp"></span></div></div>
+<div class="head"><h2 id="who">Jouw programma</h2><div class="band"><i id="swatch"></i><span id="grp"></span></div></div>
 <ol id="plan"></ol>
 <p class="free">Buiten deze tijden ben je vrij.</p>
 </section>
 </main>
 <script>
 // ===== REPLACE WITH REAL DATA =====
-const COLORS = [["Rood","#e10600"],["Blauw","#1457d9"],["Groen","#1f9d3a"],["Geel","#ffe000"],["Oranje","#ff7a00"],["Roze","#ff5fa8"],["Paars","#7b2fbf"],["Wit","#ffffff"],["Zwart","#000000"],["Grijs","#8c8c8c"],["Bruin","#7a4a21"],["Lichtblauw","#7fd0ff"],["Donkerblauw","#0b1f66"],["Lichtgroen","#a6e22e"],["Donkergroen","#0d4f2b"],["Turquoise","#12c2b9"],["Goud","#c9a227"],["Zilver","#c7ccd4"],["Bordeaux","#7a0c2e"],["Lila","#c9a0ff"]];
+const COLORS = [["Rood","#e10600"],["Roze","#ff2d95"],["Oranje","#ff7a00"],["Goud","#ffc423"],["Limoen","#d8ff1f"],["Donkergroen","#0f7a3d"],["Mint","#3ef0a5"],["Turquoise","#12c2b9"],["Lichtblauw","#4fd0ff"],["Blauw","#1457d9"],["Donkerblauw","#0b1f66"],["Paars","#7b2fbf"],["Lila","#c04dff"],["Bordeaux","#7a0c2e"],["Bruin","#b8602a"],["Koraal","#ff8a7a"],["Beige","#d9b99b"],["Zilver","#c7ccd4"],["Wit","#ffffff"],["Zwart","#000000"]];
 const ACTIVITIES = ["Rodeo stier","LaserMaze","Casino","Kermis"];
 const FIRST = ["Sanne","Daan","Emma","Lucas","Julia","Sem","Mila","Finn","Tess","Noah","Zoë","Bram","Lotte","Jesse","Fleur","Ruben","Isa","Thijs","Noor","Levi","Sara","Mees","Yara","Gijs","Lina","Teun","Roos","Stijn","Anouk","Joris","Femke","Hugo","Maud","Jelle","Evi"];
 const INITIAL = ["A.","B.","D.","H.","J.","K.","M.","V."];
@@ -81,43 +79,28 @@ const planFor = group => ACTIVITIES
   .sort((x, y) => x.slot - y.slot);
 
 const $ = id => document.getElementById(id);
-const plain = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-function show(p){
-  $("who").textContent = p.name;
-  $("grp").textContent = COLORS[p.group - 1][0];
-  $("swatch").style.background = COLORS[p.group - 1][1];
-  $("plan").innerHTML = planFor(p.group).map(x=>"<li><time>"+slotLabel(x.slot)+"</time><b>"+x.name+"</b></li>").join("");
+function show(g){
+  $("grp").textContent = COLORS[g - 1][0];
+  $("who").textContent = "Kleur " + COLORS[g - 1][0].toLowerCase();
+  $("swatch").style.background = COLORS[g - 1][1];
+  $("plan").innerHTML = planFor(g).map(x=>"<li><time>"+slotLabel(x.slot)+"</time><b>"+x.name+"</b></li>").join("");
   $("ticket").hidden = false;
-  $("results").textContent = "";
-  $("q").value = p.name;
-  $("q").blur();
-  try{ localStorage.setItem("me", p.name) }catch(e){}
+  document.querySelectorAll("#picker button").forEach((b,i)=>b.setAttribute("aria-pressed", i + 1 === g));
+  try{ localStorage.setItem("color", g) }catch(e){}
 }
-
-$("q").addEventListener("input", () => {
-  const term = plain($("q").value), box = $("results");
-  box.textContent = "";
-  $("ticket").hidden = true;
-  if(term.length < 2) return;
-  const hits = PEOPLE.filter(p => plain(p.name).includes(term));
-  const note = text => { const n = document.createElement("p"); n.textContent = text; box.append(n) };
-  if(!hits.length) return note("Geen naam gevonden. Probeer alleen je voornaam, of vraag het bij de organisatie.");
-  hits.slice(0,8).forEach(p => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = p.name;
-    const g = document.createElement("span");
-    g.textContent = COLORS[p.group - 1][0].toLowerCase();
-    b.append(g);
-    b.onclick = () => show(p);
-    box.append(b);
-  });
-  if(hits.length > 8) note("Typ verder om de lijst korter te maken.");
+COLORS.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-pressed","false");
+  const sw = document.createElement("i");
+  sw.style.background = c[1];
+  b.append(sw, c[0]);
+  b.onclick = () => { show(i + 1); $("ticket").scrollIntoView({behavior:"smooth",block:"start"}) };
+  $("picker").append(b);
 });
-
 try{
-  const me = PEOPLE.find(p => p.name === localStorage.getItem("me"));
-  if(me) show(me);
+  const g = +localStorage.getItem("color");
+  if(g >= 1 && g <= 20) show(g);
 }catch(e){}
 </script>
 </body>
