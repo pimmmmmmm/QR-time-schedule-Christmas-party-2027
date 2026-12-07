@@ -16,6 +16,11 @@ const ACTIVITIES = [
 const SLOT_COUNT = 10;
 const START_MINUTES = 17 * 60 + 15;
 const SLOT_MINUTES = 15;
+// In activity order. Both rotations leave one or two free slots between stops.
+const ACTIVITY_OFFSETS = [
+  [0, 2, 5, 7],
+  [8, 5, 3, 0],
+];
 
 const $ = id => document.getElementById(id);
 const ticket = $("ticket");
@@ -36,10 +41,11 @@ function slotLabel(slot) {
 }
 
 function planFor(group) {
-  // Adjacent bands share a rotation and every band visits all four activities.
-  const offset = Math.floor((group - 1) / 2);
+  const index = group - 1;
+  const startSlot = Math.floor(index / ACTIVITY_OFFSETS.length);
+  const offsets = ACTIVITY_OFFSETS[index % ACTIVITY_OFFSETS.length];
   return ACTIVITIES
-    .map((activity, index) => ({ ...activity, slot: (offset + index) % SLOT_COUNT }))
+    .map((activity, position) => ({ ...activity, slot: (startSlot + offsets[position]) % SLOT_COUNT }))
     .sort((a, b) => a.slot - b.slot);
 }
 
