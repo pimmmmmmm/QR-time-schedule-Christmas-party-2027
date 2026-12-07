@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,900&family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="vegas.css?v=marquee-2">
-  <script src="vegas.js?v=both-floors-1" defer></script>
+  <link rel="stylesheet" href="vegas.css?v=alive-1">
+  <script src="vegas.js?v=alive-1" defer></script>
 </head>
 <body>
   <header class="topbar" id="top">
@@ -27,7 +27,9 @@
 
   <main>
     <section class="hero" aria-labelledby="event-title">
+      <div class="sparkles" aria-hidden="true"></div>
       <div class="marquee">
+        <div class="bulbs" aria-hidden="true"></div>
         <div class="star" aria-hidden="true">✦</div>
         <h1 id="event-title"><span>One Night in</span>Vegas</h1>
         <div class="suits" aria-hidden="true">♠ <span>♥</span> ♣ <span>♦</span></div>
@@ -59,7 +61,8 @@
             </div>
             <span class="ticket-swatch" aria-hidden="true"></span>
           </div>
-          <ol id="stops" class="stops"></ol>
+          <p id="live" class="live" role="status" hidden></p>
+        <ol id="stops" class="stops"></ol>
           <p class="ticket-note">Tap any stop to light it up on the map. Outside your four stops, you’re free to explore.</p>
         </section>
       </section>

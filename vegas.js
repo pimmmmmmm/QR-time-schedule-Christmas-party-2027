@@ -30,6 +30,96 @@ const spots = [...document.querySelectorAll(".spot")];
 
 let plan = [];
 let selectedSlot = null;
+let manual = false;
+let lastLiveSlot = null;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.documentElement.classList.add("js");
+
+// Open the page with ?time=18:10 to rehearse the live view; the clock keeps running from there.
+const override = new URLSearchParams(location.search).get("time");
+const clockOffset = (() => {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(override ?? "");
+  if (!match) return 0;
+  const now = new Date();
+  return Number(match[1]) * 60 + Number(match[2]) - (now.getHours() * 60 + now.getMinutes());
+})();
+
+function liveNow() {
+  const now = new Date();
+  const rel = now.getHours() * 60 + now.getMinutes() + clockOffset - START_MINUTES;
+  if (rel < 0 || rel >= SLOT_COUNT * SLOT_MINUTES) return null;
+  return { slot: Math.floor(rel / SLOT_MINUTES), left: SLOT_MINUTES - (rel % SLOT_MINUTES) };
+}
+
+function accentFor(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const t = lum < 0.5 ? Math.min(0.9, (0.55 - lum) * 1.6) : 0;
+  return `rgb(${[r, g, b].map(v => Math.round(v + (255 - v) * t)).join(",")})`;
+}
+
+function confetti(origin, color) {
+  if (calm) return;
+  const box = origin.getBoundingClientRect();
+  const palette = [color, "#ffd180", "#ff87b5", "#fff3e8"];
+  for (let i = 0; i < 26; i++) {
+    const piece = document.createElement("i");
+    piece.className = "confetti";
+    piece.style.background = palette[i % palette.length];
+    piece.style.left = `${box.left + box.width / 2}px`;
+    piece.style.top = `${box.top + box.height / 2}px`;
+    document.body.append(piece);
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 50 + Math.random() * 90;
+    piece.animate([
+      { transform: "translate(0,0) rotate(0)", opacity: 1 },
+      { transform: `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist - 30}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${Math.cos(angle) * dist * 1.2}px, ${Math.sin(angle) * dist + 90}px) rotate(${Math.random() * 900}deg)`, opacity: 0 },
+    ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.4,1)" }).finished.then(() => piece.remove());
+  }
+}
+
+function updateLive() {
+  const live = $("live");
+  const now = liveNow();
+  for (const button of document.querySelectorAll(".stop")) {
+    const slot = Number(button.dataset.slot);
+    button.classList.toggle("done", Boolean(now) && slot < now.slot);
+    button.classList.toggle("now", Boolean(now) && slot === now.slot);
+  }
+  for (const [slot, button] of slotButtons.entries()) button.classList.toggle("now", Boolean(now) && slot === now.slot);
+  if (!now || !plan.length) { live.hidden = true; return; }
+
+  const current = plan.find(stop => stop.slot === now.slot);
+  const next = plan.find(stop => stop.slot > now.slot);
+  const label = document.createElement("strong");
+  const detail = document.createElement("span");
+  if (current) {
+    label.textContent = `Now: ${current.name}`;
+    detail.textContent = `${now.left} min left${next ? ` · then ${next.name} at ${clock(START_MINUTES + next.slot * SLOT_MINUTES)}` : ""}`;
+  } else if (next) {
+    label.textContent = "Free time";
+    detail.textContent = `${next.name} starts in ${(next.slot - now.slot - 1) * SLOT_MINUTES + now.left} min`;
+  } else {
+    label.textContent = "All stops done";
+    detail.textContent = "The rest of the night is yours.";
+  }
+  const children = [label, detail];
+  if (current) {
+    const show = document.createElement("button");
+    show.type = "button";
+    show.textContent = "Show on map";
+    show.addEventListener("click", () => showSlot(current.slot, "ticket"));
+    children.push(show);
+  }
+  live.replaceChildren(...children);
+  live.hidden = false;
+
+  if (!manual && lastLiveSlot !== now.slot) {
+    lastLiveSlot = now.slot;
+    showSlot(now.slot);
+  }
+}
 
 function clock(minutes) {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
@@ -67,6 +157,7 @@ function renderMapStatus() {
 }
 
 function showSlot(slot, source) {
+  if (source) manual = true;
   selectedSlot = slot;
   const activity = plan.find(stop => stop.slot === slot);
   const activeSpot = spots.find(spot => spot.dataset.stop === activity?.id);
@@ -91,6 +182,9 @@ function showBand(group, navigate = false) {
   plan = planFor(group);
   $("ticket-title").textContent = `${name} wristband`;
   ticket.style.setProperty("--band", color);
+  document.documentElement.style.setProperty("--accent", accentFor(color));
+  manual = false;
+  lastLiveSlot = null;
   ticket.hidden = false;
   $("timeline").hidden = false;
 
@@ -120,6 +214,7 @@ function showBand(group, navigate = false) {
     button.setAttribute("aria-label", `${slotLabel(slot)}, ${activity?.name ?? "free time"}`);
   }
   showSlot(plan[0].slot);
+  updateLive();
 
   try {
     localStorage.setItem("color", group);
@@ -149,7 +244,7 @@ const bandButtons = COLORS.map(([name, color], index) => {
   button.setAttribute("aria-pressed", "false");
   swatch.setAttribute("aria-hidden", "true");
   button.append(swatch, name);
-  button.addEventListener("click", () => showBand(index + 1, true));
+  button.addEventListener("click", () => { showBand(index + 1, true); confetti(button, color); });
   $("picker").append(button);
   return button;
 });
@@ -163,4 +258,32 @@ try {
   if (Number.isInteger(savedBand) && savedBand >= 1 && savedBand <= COLORS.length) showBand(savedBand);
 } catch {
   // A wristband can still be selected for this visit.
+}
+
+setInterval(updateLive, 15000);
+
+// Chasing marquee bulbs and twinkling hero sparkles.
+const bulbs = document.querySelector(".bulbs");
+const BULB_COUNT = 60;
+bulbs.style.setProperty("--n", BULB_COUNT);
+for (let i = 0; i < BULB_COUNT; i++) {
+  const bulb = document.createElement("i");
+  bulb.style.setProperty("--i", i);
+  bulbs.append(bulb);
+}
+const sparkles = document.querySelector(".sparkles");
+for (let i = 0; i < 28; i++) {
+  const sparkle = document.createElement("i");
+  sparkle.className = "sparkle";
+  sparkle.style.cssText = `--x:${Math.random() * 100}%;--y:${Math.random() * 100}%;--s:${6 + Math.random() * 12}px;--d:${2.5 + Math.random() * 3}s;--delay:${-Math.random() * 5}s`;
+  sparkles.append(sparkle);
+}
+
+// Fade sections in as they scroll into view.
+const reveals = [...document.querySelectorAll("#strip-pass .section-head, .picker-panel, #floor-plan .section-head, .map-panel")];
+if ("IntersectionObserver" in window && !calm) {
+  const seen = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add("in"); seen.unobserve(entry.target); }
+  }, { threshold: 0.12 });
+  for (const element of reveals) { element.classList.add("reveal-on"); seen.observe(element); }
 }
