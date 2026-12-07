@@ -394,3 +394,29 @@ body::before {
 .stop.now { box-shadow: 0 0 0 2px var(--band), 0 0 18px var(--band); border-color: #9e4e63; }
 .slot.now { box-shadow: 0 0 0 2px #ff4d6d; }
 .confetti { position: fixed; z-index: 50; width: 8px; height: 12px; pointer-events: none; }
+
+/* ---- More effects: dealt cards, drifting suits, trail, tilt, pin drop, progress ---- */
+.stops li { animation: deal .55s cubic-bezier(.2,.8,.3,1.1) both; animation-delay: calc(var(--k, 0) * .12s); transform-origin: 0 100%; }
+@keyframes deal { from { opacity: 0; transform: translate(-40px, 16px) rotate(-9deg) scale(.9); } to { opacity: 1; transform: none; } }
+.suit-float {
+  position: absolute;
+  left: var(--x);
+  bottom: -40px;
+  font-size: var(--s);
+  color: var(--c);
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 0 12px currentColor;
+  animation: drift var(--d) linear var(--delay) infinite;
+}
+@keyframes drift {
+  0% { transform: translateY(0) rotate(0); opacity: 0; }
+  12% { opacity: .35; }
+  85% { opacity: .25; }
+  100% { transform: translateY(-110vh) rotate(var(--r)); opacity: 0; }
+}
+.trail { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #ffe9b8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #ff9f6b); pointer-events: none; }
+.marquee { transition: transform .25s ease-out; will-change: transform; }
+.spot.active { animation: pin-drop .7s cubic-bezier(.3,1.5,.5,1); }
+@keyframes pin-drop { 0% { transform: translateY(-40px); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+#progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; background: var(--accent); box-shadow: 0 0 10px var(--accent); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }

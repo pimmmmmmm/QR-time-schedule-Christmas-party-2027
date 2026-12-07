@@ -188,8 +188,9 @@ function showBand(group, navigate = false) {
   ticket.hidden = false;
   $("timeline").hidden = false;
 
-  $("stops").replaceChildren(...plan.map(activity => {
+  $("stops").replaceChildren(...plan.map((activity, order) => {
     const item = document.createElement("li");
+    item.style.setProperty("--k", order);
     const button = document.createElement("button");
     const time = document.createElement("span");
     const label = document.createElement("strong");
@@ -287,3 +288,53 @@ if ("IntersectionObserver" in window && !calm) {
   }, { threshold: 0.12 });
   for (const element of reveals) { element.classList.add("reveal-on"); seen.observe(element); }
 }
+
+// Drifting card suits behind the hero.
+for (let i = 0; i < 14; i++) {
+  const suit = document.createElement("span");
+  suit.className = "suit-float";
+  suit.textContent = "♠♥♣♦"[i % 4];
+  suit.style.cssText = `--x:${Math.random() * 96}%;--s:${16 + Math.random() * 26}px;--c:${i % 4 === 1 || i % 4 === 3 ? "#ff87b5" : "#ffd180"};--d:${14 + Math.random() * 12}s;--delay:${-Math.random() * 20}s;--r:${(Math.random() - 0.5) * 360}deg`;
+  sparkles.append(suit);
+}
+
+if (!calm) {
+  // Sparkle trail and a gentle 3D tilt on the marquee follow the pointer over the hero.
+  const hero = document.querySelector(".hero");
+  const marquee = document.querySelector(".marquee");
+  let lastTrail = 0;
+  hero.addEventListener("pointermove", event => {
+    const box = hero.getBoundingClientRect();
+    if (event.pointerType === "mouse") {
+      const rx = ((event.clientX - box.left) / box.width - 0.5) * 2;
+      const ry = ((event.clientY - box.top) / box.height - 0.5) * 2;
+      marquee.style.transform = `perspective(900px) rotateY(${rx * 5}deg) rotateX(${-ry * 4}deg)`;
+    }
+    if (event.timeStamp - lastTrail < 45) return;
+    lastTrail = event.timeStamp;
+    const dot = document.createElement("i");
+    dot.className = "trail";
+    dot.style.left = `${event.clientX - box.left}px`;
+    dot.style.top = `${event.clientY - box.top}px`;
+    sparkles.append(dot);
+    dot.animate([
+      { transform: "scale(1) rotate(0)", opacity: 1 },
+      { transform: `translate(${(Math.random() - 0.5) * 24}px, 26px) scale(0) rotate(180deg)`, opacity: 0 },
+    ], { duration: 700, easing: "ease-out" }).finished.then(() => dot.remove());
+  });
+  hero.addEventListener("pointerleave", () => { marquee.style.transform = ""; });
+}
+
+// Scroll progress bar in the wristband accent colour.
+const progress = document.createElement("div");
+progress.id = "progress";
+progress.setAttribute("aria-hidden", "true");
+document.body.prepend(progress);
+let progressQueued = false;
+function updateProgress() {
+  progressQueued = false;
+  const room = document.documentElement.scrollHeight - innerHeight;
+  progress.style.transform = `scaleX(${room > 0 ? Math.min(1, scrollY / room) : 0})`;
+}
+addEventListener("scroll", () => { if (!progressQueued) { progressQueued = true; requestAnimationFrame(updateProgress); } }, { passive: true });
+updateProgress();
