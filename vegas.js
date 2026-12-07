@@ -273,7 +273,7 @@ for (let i = 0; i < BULB_COUNT; i++) {
   bulbs.append(bulb);
 }
 const sparkles = document.querySelector(".sparkles");
-for (let i = 0; i < 28; i++) {
+for (let i = 0; i < 40; i++) {
   const sparkle = document.createElement("i");
   sparkle.className = "sparkle";
   sparkle.style.cssText = `--x:${Math.random() * 100}%;--y:${Math.random() * 100}%;--s:${6 + Math.random() * 12}px;--d:${2.5 + Math.random() * 3}s;--delay:${-Math.random() * 5}s`;
@@ -314,8 +314,8 @@ if (!calm) {
     lastTrail = event.timeStamp;
     const dot = document.createElement("i");
     dot.className = "trail";
-    dot.style.left = `${event.clientX - box.left}px`;
-    dot.style.top = `${event.clientY - box.top}px`;
+    dot.style.left = `${event.clientX}px`;
+    dot.style.top = `${event.clientY}px`;
     sparkles.append(dot);
     dot.animate([
       { transform: "scale(1) rotate(0)", opacity: 1 },
@@ -324,17 +324,3 @@ if (!calm) {
   });
   hero.addEventListener("pointerleave", () => { marquee.style.transform = ""; });
 }
-
-// Scroll progress bar in the wristband accent colour.
-const progress = document.createElement("div");
-progress.id = "progress";
-progress.setAttribute("aria-hidden", "true");
-document.body.prepend(progress);
-let progressQueued = false;
-function updateProgress() {
-  progressQueued = false;
-  const room = document.documentElement.scrollHeight - innerHeight;
-  progress.style.transform = `scaleX(${room > 0 ? Math.min(1, scrollY / room) : 0})`;
-}
-addEventListener("scroll", () => { if (!progressQueued) { progressQueued = true; requestAnimationFrame(updateProgress); } }, { passive: true });
-updateProgress();

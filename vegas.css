@@ -333,7 +333,7 @@ body::before {
   background: radial-gradient(ellipse 80% 55% at 50% 0%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 70%);
 }
 .hero { overflow: hidden; }
-.sparkles { position: absolute; inset: 0; pointer-events: none; }
+.sparkles { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
 .sparkle {
   position: absolute;
   left: var(--x);
@@ -419,4 +419,3 @@ body::before {
 .marquee { transition: transform .25s ease-out; will-change: transform; }
 .spot.active { animation: pin-drop .7s cubic-bezier(.3,1.5,.5,1); }
 @keyframes pin-drop { 0% { transform: translateY(-40px); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
-#progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; background: var(--accent); box-shadow: 0 0 10px var(--accent); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
