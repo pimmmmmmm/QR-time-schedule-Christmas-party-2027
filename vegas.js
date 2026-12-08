@@ -1,9 +1,14 @@
+// Ten colors, each as a plain wristband and as a striped one (hand-marked with Tipp-Ex or marker).
+const BASE_COLORS = [
+  ["Gold", "#ffc423", "#000"], ["Silver", "#c7ccd4", "#000"], ["Blue", "#1457d9", "#fff"],
+  ["Green", "#1fa04a", "#fff"], ["Black", "#000000", "#fff"], ["Red", "#e10600", "#fff"],
+  ["Yellow", "#ffee1f", "#000"], ["Rose", "#f8b8d0", "#000"], ["Pink", "#ff2d95", "#fff"],
+  ["Salmon", "#fa8072", "#000"],
+];
 const COLORS = [
-  ["Red", "#e10600"], ["Pink", "#ff2d95"], ["Orange", "#ff7a00"], ["Gold", "#ffc423"],
-  ["Lime", "#d8ff1f"], ["Dark Green", "#0f7a3d"], ["Mint", "#3ef0a5"], ["Turquoise", "#12c2b9"],
-  ["Light Blue", "#4fd0ff"], ["Blue", "#1457d9"], ["Navy", "#0b1f66"], ["Purple", "#7b2fbf"],
-  ["Lilac", "#c04dff"], ["Burgundy", "#7a0c2e"], ["Brown", "#b8602a"], ["Coral", "#ff8a7a"],
-  ["Beige", "#d9b99b"], ["Silver", "#c7ccd4"], ["White", "#ffffff"], ["Black", "#000000"],
+  ...BASE_COLORS.map(([name, hex]) => [name, hex, null]),
+  ...BASE_COLORS.map(([name, hex, stripe]) => [`${name} striped`, hex,
+    `repeating-linear-gradient(135deg, ${hex} 0 5px, ${stripe} 5px 9px)`]),
 ];
 
 const ACTIVITIES = [
@@ -178,10 +183,11 @@ function showSlot(slot, source) {
 }
 
 function showBand(group, navigate = false) {
-  const [name, color] = COLORS[group - 1];
+  const [name, color, pattern] = COLORS[group - 1];
   plan = planFor(group);
   $("ticket-title").textContent = `${name} wristband`;
   ticket.style.setProperty("--band", color);
+  ticket.style.setProperty("--pattern", pattern ?? color);
   document.documentElement.style.setProperty("--accent", accentFor(color));
   manual = false;
   lastLiveSlot = null;
@@ -236,12 +242,13 @@ const slotButtons = Array.from({ length: SLOT_COUNT }, (_, slot) => {
   return button;
 });
 
-const bandButtons = COLORS.map(([name, color], index) => {
+const bandButtons = COLORS.map(([name, color, pattern], index) => {
   const button = document.createElement("button");
   const swatch = document.createElement("i");
   button.type = "button";
   button.className = "color";
   button.style.setProperty("--band", color);
+  button.style.setProperty("--pattern", pattern ?? color);
   button.setAttribute("aria-pressed", "false");
   swatch.setAttribute("aria-hidden", "true");
   button.append(swatch, name);
