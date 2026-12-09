@@ -425,3 +425,18 @@ body::before {
 .marquee { transition: transform .25s ease-out; will-change: transform; }
 .spot.active { animation: pin-drop .7s cubic-bezier(.3,1.5,.5,1); }
 @keyframes pin-drop { 0% { transform: translateY(-40px); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+
+.lineup { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.act { --c: #ffd180; padding: 16px 18px; background: #160f14; border: 1px solid var(--c); box-shadow: 0 0 18px -6px var(--c), inset 0 0 14px -10px var(--c); }
+.act.restaurant { --c: #edc761; }
+.act.main { --c: #ee45a5; }
+.act.second { --c: #2bc6d4; }
+.act.karaoke { --c: #76dfac; }
+.act h3 { font: 800 1.5rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .05em; color: var(--c); }
+.act-loc { margin: 2px 0 10px; color: var(--muted); font-size: .875rem; }
+.act ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.act li { display: grid; grid-template-columns: 8.5em 1fr; gap: 12px; }
+.act time { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.act li span, .act-all { color: var(--ink); }
+.act-all { font-weight: 700; }
+#line-up { margin-top: 40px; }
