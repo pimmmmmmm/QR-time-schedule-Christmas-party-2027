@@ -278,9 +278,8 @@ h2 { font: 800 clamp(2.5rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: .015
   transition: opacity .32s ease;
   pointer-events: none;
 }
-.spot.open { opacity: .4; filter: grayscale(.5) drop-shadow(0 0 2px #1e0e0a); }
-.spot.open::after { display: none; }
-.spot.active { opacity: 1; z-index: 1; filter: drop-shadow(0 0 2px #1e0e0a) drop-shadow(0 2px 5px #ff9a54); }
+.spot.open { opacity: 0; }
+.spot.open.active, .spot.active { opacity: 1; z-index: 1; filter: drop-shadow(0 0 2px #1e0e0a) drop-shadow(0 2px 5px #ff9a54); }
 /* The tip of each pin meets the center of the printed activity icon. */
 .spot[data-stop="rodeo"] { --x: 8.64%; --y: 41.32%; }
 .spot[data-stop="laser"] { --x: 82.96%; --y: 88%; }
