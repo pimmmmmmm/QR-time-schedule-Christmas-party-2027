@@ -52,12 +52,33 @@ const clockOffset = (() => {
   return Number(match[1]) * 60 + Number(match[2]) - (now.getHours() * 60 + now.getMinutes());
 })();
 
-function liveNow() {
+// Minutes since midnight on the party night; times after midnight count on past 24:00.
+function toNight(minutes) {
+  return minutes < 12 * 60 ? minutes + 24 * 60 : minutes;
+}
+
+function nightMinutes() {
   const now = new Date();
-  const rel = now.getHours() * 60 + now.getMinutes() + clockOffset - START_MINUTES;
+  return toNight((now.getHours() * 60 + now.getMinutes() + clockOffset + 24 * 60) % (24 * 60));
+}
+
+function liveNow() {
+  const rel = nightMinutes() - START_MINUTES;
   if (rel < 0 || rel >= SLOT_COUNT * SLOT_MINUTES) return null;
   return { slot: Math.floor(rel / SLOT_MINUTES), left: SLOT_MINUTES - (rel % SLOT_MINUTES) };
 }
+
+// Read the timed acts from the Line Up section so the times live in one place.
+const LINEUP = [...document.querySelectorAll(".act")].flatMap(act => [...act.querySelectorAll("li")].map(item => {
+  const [from, to] = item.querySelector("time").textContent.split("\u2013").map(part => part.trim());
+  const parse = text => { const [h, m] = text.split(":").map(Number); return toNight(h * 60 + m); };
+  return {
+    name: item.querySelector("span").textContent,
+    stage: act.querySelector("h3").textContent,
+    start: parse(from),
+    end: to === "late" ? 30 * 60 : parse(to),
+  };
+})).sort((a, b) => a.start - b.start);
 
 function accentFor(hex) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -90,13 +111,16 @@ function confetti(origin, color) {
 function updateLive() {
   const live = $("live");
   const now = liveNow();
+  const minute = nightMinutes();
+  const reached = Math.floor((minute - START_MINUTES) / SLOT_MINUTES);
   for (const button of document.querySelectorAll(".stop")) {
     const slot = Number(button.dataset.slot);
-    button.classList.toggle("done", Boolean(now) && slot < now.slot);
+    button.classList.toggle("done", slot < reached);
     button.classList.toggle("now", Boolean(now) && slot === now.slot);
   }
   for (const [slot, button] of slotButtons.entries()) button.classList.toggle("now", Boolean(now) && slot === now.slot);
-  if (!now || !plan.length) { live.hidden = true; return; }
+  if (!plan.length) { live.hidden = true; return; }
+  if (!now) { updateOffHours(live, minute); return; }
 
   const current = plan.find(stop => stop.slot === now.slot);
   const next = plan.find(stop => stop.slot > now.slot);
@@ -129,7 +153,40 @@ function updateLive() {
   }
 }
 
+// Before the first slot: count down to the first stop. After the last slot: follow the Line Up.
+function updateOffHours(live, minute) {
+  const label = document.createElement("strong");
+  const detail = document.createElement("span");
+  const children = [label, detail];
+  if (minute < START_MINUTES) {
+    const first = START_MINUTES + plan[0].slot * SLOT_MINUTES;
+    if (first - minute > 120) { live.hidden = true; return; }
+    label.textContent = "Starting soon";
+    detail.textContent = `${plan[0].name} at ${clock(first)} · in ${first - minute} min`;
+  } else {
+    const playing = LINEUP.filter(act => act.start <= minute && minute < act.end);
+    const next = LINEUP.find(act => act.start > minute);
+    if (!playing.length && !next) { live.hidden = true; return; }
+    const upNext = next ? `${next.name} at ${clock(next.start)} on ${next.stage}` : "";
+    if (playing.length) {
+      label.textContent = "Now playing";
+      detail.textContent = playing.map(act => `${act.name} (${act.stage})`).join(", ") + (next ? ` · Next: ${upNext}` : "");
+    } else {
+      label.textContent = "All stops done";
+      detail.textContent = `Up next: ${upNext}`;
+    }
+    const lineup = document.createElement("button");
+    lineup.type = "button";
+    lineup.textContent = "See line up";
+    lineup.addEventListener("click", () => $("line-up").scrollIntoView());
+    children.push(lineup);
+  }
+  live.replaceChildren(...children);
+  live.hidden = false;
+}
+
 function clock(minutes) {
+  minutes %= 24 * 60;
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
