@@ -23,10 +23,11 @@ const START_MINUTES = 17 * 60 + 15;
 const SLOT_MINUTES = 15;
 // Rodeo and Laser Maze are timed. Fair and Casino are open to everyone all night.
 // Each row is [Rodeo slot, Laser Maze slot] for one wristband group. Every slot has exactly two
-// groups at each timed activity, and the two stops are 30 to 45 minutes apart (never back to back).
+// groups at each timed activity, the two stops are 30 to 45 minutes apart (never back to back),
+// and no two groups are paired at both activities.
 const TIMED_SLOTS = [
   [0, 3], [1, 4], [2, 5], [3, 0], [4, 1], [5, 2], [6, 8], [7, 9], [8, 6], [9, 7],
-  [0, 2], [1, 4], [2, 0], [3, 5], [4, 1], [5, 3], [6, 8], [7, 9], [8, 6], [9, 7],
+  [0, 2], [1, 3], [2, 0], [3, 1], [4, 7], [5, 8], [6, 9], [7, 4], [8, 5], [9, 6],
 ];
 
 const $ = id => document.getElementById(id);
