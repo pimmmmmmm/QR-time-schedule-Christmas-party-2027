@@ -206,11 +206,11 @@ h2 { font: 800 clamp(2.5rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: .015
 .stop:focus-visible { outline-color: #86374e; }
 .stop strong { font: 800 1.38rem/1.15 var(--display); text-transform: uppercase; }
 .stop-time { color: #634153; font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.open-stops { margin: 4px 10px 6px; padding: 12px; background: #f9e3ce; border: 2px dashed #b9707f; color: #2e1828; }
-.open-title { font: 800 1.1rem/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #833951; margin-bottom: 8px; }
+.open-stops { margin: 4px 10px 6px; padding: 12px; background: transparent; border: 1px dashed #cdaeb7; color: #2e1828; }
+.open-title { font: 700 .9rem/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #634153; margin-bottom: 8px; }
 .open-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-.open-card { display: flex; flex-direction: column; align-items: start; gap: 2px; text-align: left; background: #fff4e6; color: #2e1828; border: 1px solid #d5aa9a; border-top: 5px solid #1fa04a; padding: 10px 12px; }
-.open-card strong { font: 800 1.38rem/1.15 var(--display); text-transform: uppercase; }
+.open-card { display: flex; flex-direction: column; align-items: start; gap: 2px; text-align: left; background: transparent; color: #2e1828; border: 1px solid #d5aa9a; padding: 6px 12px; }
+.open-card strong { font: 700 1.1rem/1.15 var(--display); text-transform: uppercase; }
 .open-card span { color: #634153; font-size: .875rem; font-weight: 700; }
 .open-card:hover, .open-card[aria-pressed="true"] { background: #f1cbbd; border-color: #9e4e63; }
 .ticket-note { padding: 7px 21px 16px; color: #634153; font-size: .9rem; }
@@ -278,8 +278,9 @@ h2 { font: 800 clamp(2.5rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: .015
   transition: opacity .32s ease;
   pointer-events: none;
 }
-.spot.open { opacity: .75; }
-.spot.active { opacity: 1; z-index: 1; }
+.spot.open { opacity: .4; filter: grayscale(.5) drop-shadow(0 0 2px #1e0e0a); }
+.spot.open::after { display: none; }
+.spot.active { opacity: 1; z-index: 1; filter: drop-shadow(0 0 2px #1e0e0a) drop-shadow(0 2px 5px #ff9a54); }
 /* The tip of each pin meets the center of the printed activity icon. */
 .spot[data-stop="rodeo"] { --x: 8.64%; --y: 41.32%; }
 .spot[data-stop="laser"] { --x: 82.96%; --y: 88%; }
