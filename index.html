@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,900&family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="vegas.css?v=alive-5">
-  <script src="vegas.js?v=alive-5" defer></script>
+  <link rel="stylesheet" href="vegas.css?v=alive-6">
+  <script src="vegas.js?v=alive-6" defer></script>
 </head>
 <body>
   <header class="topbar" id="top">
@@ -48,7 +48,7 @@
           </div>
         </div>
         <div class="panel picker-panel">
-          <p>Pick your wristband color to see your two timed stops. Fair and Casino are open to everyone all night.</p>
+          <p>Pick your wristband color to see your two timed stops. Fair and Casino are open to everyone, no timeslot needed.</p>
           <div id="picker" class="picker" role="group" aria-label="Wristband colors"></div>
           <noscript><p>Turn on JavaScript to see your wristband schedule and highlight stops on the floor plan.</p></noscript>
         </div>
@@ -64,10 +64,10 @@
           <p id="live" class="live" role="status" hidden></p>
         <ol id="stops" class="stops"></ol>
           <div class="open-stops">
-            <p class="open-title"><span aria-hidden="true">✦</span> Open all night · walk in whenever you like</p>
+            <p class="open-title"><span aria-hidden="true">✦</span> Walk in whenever you like</p>
             <div class="open-row">
-              <button type="button" class="open-card" data-open="fair" aria-pressed="false"><strong>Fair</strong><span>On the Strip</span></button>
-              <button type="button" class="open-card" data-open="casino" aria-pressed="false"><strong>Casino</strong><span>East of the theatre</span></button>
+              <button type="button" class="open-card" data-open="fair" aria-pressed="false"><strong>Fair</strong><span>On the Strip · 17:15 – late</span></button>
+              <button type="button" class="open-card" data-open="casino" aria-pressed="false"><strong>Casino</strong><span>East of the theatre · 17:15 – 19:45</span></button>
             </div>
           </div>
           <p class="ticket-note">Tap any stop to light it up on the map. Between your two timed stops, enjoy the Fair and Casino whenever you want.</p>
@@ -96,14 +96,14 @@
           </div>
           <div class="map">
             <figure class="floor-view" id="ground-map">
-              <img src="vegas-ground.webp" width="1937" height="1334" alt="Ground Floor plan showing Rodeo on the west side, the Fair on the Strip, and Casino and Laser Maze on the east side. The Laser Maze entrance is on the east end of the Strip.">
+              <img src="vegas-ground.webp?v=2" width="1937" height="1334" alt="Ground Floor plan showing Rodeo on the west side, the Fair on the Strip, and Casino and Laser Maze on the east side. The Laser Maze entrance is on the east end of the Strip.">
               <span class="spot" data-stop="rodeo" aria-hidden="true">5</span>
               <span class="spot" data-stop="laser" aria-hidden="true">6</span>
               <span class="spot" data-stop="casino" aria-hidden="true"></span>
               <span class="spot" data-stop="fair" aria-hidden="true"></span>
             </figure>
             <figure class="floor-view" id="basement-map" hidden>
-              <img src="vegas-basement.webp" width="1937" height="1334" alt="Basement plan showing the Memory Booth, toilets, smoking area, fridges and the theatre’s Main Stage.">
+              <img src="vegas-basement.webp?v=2" width="1937" height="1334" alt="Basement plan showing the Memory Booth, toilets, smoking area, fridges and the theatre’s Main Stage.">
             </figure>
           </div>
           <details class="map-key">
@@ -123,7 +123,6 @@
       <section id="line-up" aria-labelledby="lineup-title">
         <div class="section-head">
           <div>
-            <p class="eyebrow"><span aria-hidden="true">✦</span> 11 December 2026 · 16:30 – late · Contactweg 47, Amsterdam</p>
             <h2 id="lineup-title">Line Up</h2>
           </div>
         </div>
@@ -135,7 +134,7 @@
           </article>
           <article class="act main">
             <h3>Main Stage</h3>
-            <p class="act-loc">In the theatre</p>
+            <p class="act-loc">Basement, in the theatre</p>
             <ul><li><time>21:30 – 22:30</time><span>Sven</span></li><li><time>22:30 – 00:00</time><span>Zaagmans</span></li><li><time>00:00 – 01:00</time><span>Siedos b2b Mexx</span></li></ul>
           </article>
           <article class="act second">

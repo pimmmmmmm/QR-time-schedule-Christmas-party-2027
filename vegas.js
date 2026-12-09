@@ -14,8 +14,8 @@ const COLORS = [
 const ACTIVITIES = [
   { id: "rodeo", name: "Rodeo", wayfinding: "No. 5 · Ground Floor · West end of the Strip" },
   { id: "laser", name: "Laser Maze", wayfinding: "No. 6 · Ground Floor · Use the marked Laser Maze entrance at the east end of the Strip" },
-  { id: "casino", name: "Casino", open: true, wayfinding: "Ground Floor · East of the theatre · Open all night, walk in whenever you like" },
-  { id: "fair", name: "Fair", open: true, wayfinding: "Ground Floor · On the Strip, near Buffet 1 · Open all night, walk in whenever you like" },
+  { id: "casino", name: "Casino", open: true, wayfinding: "Ground Floor · East of the theatre · Open 17:15 – 19:45, walk in whenever you like" },
+  { id: "fair", name: "Fair", open: true, wayfinding: "Ground Floor · On the Strip, near Buffet 1 · Open 17:15 – late, walk in whenever you like" },
 ];
 
 const SLOT_COUNT = 10;
@@ -193,7 +193,7 @@ function showOpen(id) {
   showFloor("ground");
   const title = document.createElement("strong");
   const description = document.createElement("small");
-  title.textContent = `${activity.name} · Open all night`;
+  title.textContent = `${activity.name} · Walk in whenever you like`;
   description.textContent = activity.wayfinding;
   mapMessage.replaceChildren(title, description);
   spots.find(spot => spot.dataset.stop === id).scrollIntoView({ block: "nearest" });
