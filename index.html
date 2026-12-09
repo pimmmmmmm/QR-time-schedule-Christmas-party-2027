@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,900&family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="vegas.css?v=alive-3">
-  <script src="vegas.js?v=alive-3" defer></script>
+  <link rel="stylesheet" href="vegas.css?v=alive-4">
+  <script src="vegas.js?v=alive-4" defer></script>
 </head>
 <body>
   <header class="topbar" id="top">
@@ -45,10 +45,9 @@
             <p class="eyebrow"><span aria-hidden="true">✦</span> Your itinerary</p>
             <h2 id="pass-title">The Strip Pass</h2>
           </div>
-          <span class="preview">Demo schedule</span>
         </div>
         <div class="panel picker-panel">
-          <p>Pick your wristband color to see your four timed stops.</p>
+          <p>Pick your wristband color to see your two timed stops. Fair and Casino are open to everyone all night.</p>
           <div id="picker" class="picker" role="group" aria-label="Wristband colors"></div>
           <noscript><p>Turn on JavaScript to see your wristband schedule and highlight stops on the floor plan.</p></noscript>
         </div>
@@ -63,7 +62,14 @@
           </div>
           <p id="live" class="live" role="status" hidden></p>
         <ol id="stops" class="stops"></ol>
-          <p class="ticket-note">Tap any stop to light it up on the map. Outside your four stops, you’re free to explore.</p>
+          <div class="open-stops">
+            <p class="open-title"><span aria-hidden="true">✦</span> Open all night · walk in whenever you like</p>
+            <div class="open-row">
+              <button type="button" class="open-card" data-open="fair" aria-pressed="false"><strong>Fair</strong><span>No. 8 · On the Strip</span></button>
+              <button type="button" class="open-card" data-open="casino" aria-pressed="false"><strong>Casino</strong><span>No. 7 · East of the theatre</span></button>
+            </div>
+          </div>
+          <p class="ticket-note">Tap any stop to light it up on the map. Between your two timed stops, enjoy the Fair and Casino whenever you want.</p>
         </section>
       </section>
 

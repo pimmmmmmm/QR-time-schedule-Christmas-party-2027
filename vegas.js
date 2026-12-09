@@ -14,17 +14,19 @@ const COLORS = [
 const ACTIVITIES = [
   { id: "rodeo", name: "Rodeo", wayfinding: "No. 5 · Ground Floor · West end of the Strip" },
   { id: "laser", name: "Laser Maze", wayfinding: "No. 6 · Ground Floor · Use the marked Laser Maze entrance at the east end of the Strip" },
-  { id: "casino", name: "Casino", wayfinding: "No. 7 · Ground Floor · East of the theatre" },
-  { id: "fair", name: "Fair", wayfinding: "No. 8 · Ground Floor · On the Strip, near Buffet 1" },
+  { id: "casino", name: "Casino", open: true, wayfinding: "No. 7 · Ground Floor · East of the theatre · Open all night, walk in whenever you like" },
+  { id: "fair", name: "Fair", open: true, wayfinding: "No. 8 · Ground Floor · On the Strip, near Buffet 1 · Open all night, walk in whenever you like" },
 ];
 
 const SLOT_COUNT = 10;
 const START_MINUTES = 17 * 60 + 15;
 const SLOT_MINUTES = 15;
-// In activity order. Both rotations leave one or two free slots between stops.
-const ACTIVITY_OFFSETS = [
-  [0, 2, 5, 7],
-  [8, 5, 3, 0],
+// Rodeo and Laser Maze are timed. Fair and Casino are open to everyone all night.
+// Each row is [Rodeo slot, Laser Maze slot] for one wristband group. Every slot has exactly two
+// groups at each timed activity, and the two stops are never more than 45 minutes apart.
+const TIMED_SLOTS = [
+  [0, 2], [1, 3], [2, 0], [3, 1], [4, 6], [5, 7], [6, 4], [7, 5], [8, 9], [9, 8],
+  [0, 3], [1, 4], [2, 5], [3, 0], [4, 1], [5, 2], [6, 9], [7, 8], [8, 7], [9, 6],
 ];
 
 const $ = id => document.getElementById(id);
@@ -104,7 +106,7 @@ function updateLive() {
     detail.textContent = `${now.left} min left${next ? ` · then ${next.name} at ${clock(START_MINUTES + next.slot * SLOT_MINUTES)}` : ""}`;
   } else if (next) {
     label.textContent = "Free time";
-    detail.textContent = `${next.name} starts in ${(next.slot - now.slot - 1) * SLOT_MINUTES + now.left} min`;
+    detail.textContent = `${next.name} starts in ${(next.slot - now.slot - 1) * SLOT_MINUTES + now.left} min · Fair and Casino are open`;
   } else {
     label.textContent = "All stops done";
     detail.textContent = "The rest of the night is yours.";
@@ -136,11 +138,9 @@ function slotLabel(slot) {
 }
 
 function planFor(group) {
-  const index = group - 1;
-  const startSlot = Math.floor(index / ACTIVITY_OFFSETS.length);
-  const offsets = ACTIVITY_OFFSETS[index % ACTIVITY_OFFSETS.length];
-  return ACTIVITIES
-    .map((activity, position) => ({ ...activity, slot: (startSlot + offsets[position]) % SLOT_COUNT }))
+  const slots = TIMED_SLOTS[group - 1];
+  return ACTIVITIES.filter(activity => !activity.open)
+    .map((activity, position) => ({ ...activity, slot: slots[position] }))
     .sort((a, b) => a.slot - b.slot);
 }
 
@@ -157,7 +157,7 @@ function renderMapStatus() {
   const title = document.createElement("strong");
   const description = document.createElement("small");
   title.textContent = `${slotLabel(selectedSlot)} · ${activity?.name ?? "Free time"}`;
-  description.textContent = activity?.wayfinding ?? "No scheduled stop for your wristband during this time.";
+  description.textContent = activity?.wayfinding ?? "Free time. Fair and Casino are open, or tap another activity below.";
   mapMessage.replaceChildren(title, description);
 }
 
@@ -170,6 +170,7 @@ function showSlot(slot, source) {
   for (const button of document.querySelectorAll("[data-slot]")) {
     button.setAttribute("aria-pressed", Number(button.dataset.slot) === slot);
   }
+  for (const button of document.querySelectorAll("[data-open]")) button.setAttribute("aria-pressed", "false");
   for (const spot of spots) {
     spot.classList.toggle("active", spot === activeSpot);
   }
@@ -180,6 +181,29 @@ function showSlot(slot, source) {
     if (source === "ticket") slotButtons[slot].focus({ preventScroll: true });
     activeSpot.scrollIntoView({ block: source === "ticket" ? "center" : "nearest" });
   }
+}
+
+function showOpen(id) {
+  manual = true;
+  const activity = ACTIVITIES.find(a => a.id === id);
+  for (const button of document.querySelectorAll("[data-slot], [data-open]")) {
+    button.setAttribute("aria-pressed", button.dataset.open === id);
+  }
+  for (const spot of spots) spot.classList.toggle("active", spot.dataset.stop === id);
+  showFloor("ground");
+  const title = document.createElement("strong");
+  const description = document.createElement("small");
+  title.textContent = `${activity.name} · Open all night`;
+  description.textContent = activity.wayfinding;
+  mapMessage.replaceChildren(title, description);
+  spots.find(spot => spot.dataset.stop === id).scrollIntoView({ block: "nearest" });
+}
+
+for (const button of document.querySelectorAll("[data-open]")) {
+  button.addEventListener("click", () => showOpen(button.dataset.open));
+}
+for (const spot of spots) {
+  if (ACTIVITIES.find(a => a.id === spot.dataset.stop)?.open) spot.classList.add("open");
 }
 
 function showBand(group, navigate = false) {

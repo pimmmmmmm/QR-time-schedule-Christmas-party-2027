@@ -142,7 +142,6 @@ h1 span {
 .eyebrow { color: var(--pink); font-size: .875rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
 .eyebrow span { color: var(--gold); margin-right: .25em; }
 h2 { font: 800 clamp(2.5rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: .015em; text-transform: uppercase; }
-.preview { margin-bottom: 5px; border: 1px solid #795844; padding: 5px 9px; color: var(--gold); font: 700 .9rem/1.3 var(--display); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-top: 2px solid #a3693c; }
 .picker-panel { padding: clamp(14px, 3vw, 26px); }
 .picker-panel p { margin-bottom: 15px; color: var(--muted); }
@@ -187,7 +186,7 @@ h2 { font: 800 clamp(2.5rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: .015
 .ticket .eyebrow { color: #833951; }
 .ticket h3 { font: 800 2.25rem/1.05 var(--display); text-transform: uppercase; }
 .ticket-swatch { display: block; width: 62px; height: 26px; border-color: #78576a; }
-.stops { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0; padding: 10px; gap: 6px; }
+.stops { display: grid; grid-template-columns: repeat(2, 1fr); list-style: none; margin: 0; padding: 10px; gap: 6px; }
 .stop {
   display: flex;
   flex-direction: column;
@@ -207,6 +206,13 @@ h2 { font: 800 clamp(2.5rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: .015
 .stop:focus-visible { outline-color: #86374e; }
 .stop strong { font: 800 1.38rem/1.15 var(--display); text-transform: uppercase; }
 .stop-time { color: #634153; font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.open-stops { margin: 4px 10px 6px; padding: 12px; background: #f9e3ce; border: 2px dashed #b9707f; color: #2e1828; }
+.open-title { font: 800 1.1rem/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #833951; margin-bottom: 8px; }
+.open-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.open-card { display: flex; flex-direction: column; align-items: start; gap: 2px; text-align: left; background: #fff4e6; color: #2e1828; border: 1px solid #d5aa9a; border-top: 5px solid #1fa04a; padding: 10px 12px; }
+.open-card strong { font: 800 1.38rem/1.15 var(--display); text-transform: uppercase; }
+.open-card span { color: #634153; font-size: .875rem; font-weight: 700; }
+.open-card:hover, .open-card[aria-pressed="true"] { background: #f1cbbd; border-color: #9e4e63; }
 .ticket-note { padding: 7px 21px 16px; color: #634153; font-size: .9rem; }
 
 .map-panel { padding: clamp(12px, 2.6vw, 24px); }
@@ -272,6 +278,7 @@ h2 { font: 800 clamp(2.5rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: .015
   transition: opacity .32s ease;
   pointer-events: none;
 }
+.spot.open { opacity: .75; }
 .spot.active { opacity: 1; z-index: 1; }
 /* The tip of each pin meets the center of the printed activity icon. */
 .spot[data-stop="rodeo"] { --x: 8.64%; --y: 41.32%; }
@@ -311,7 +318,6 @@ footer { border-top: 1px solid var(--line); }
 @media (max-width: 600px) {
   .guide, .topbar-inner, footer { width: calc(100% - 28px); }
   .hero { background-position: center, center 64%; }
-  .stops { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 365px) {
   .topbar .brand { white-space: normal; font-size: 1rem; }
