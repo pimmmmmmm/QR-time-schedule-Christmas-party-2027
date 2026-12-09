@@ -340,21 +340,22 @@ footer { border-top: 1px solid var(--line); }
 /* ---- Alive: ambient glow, bulbs, sparkles, live mode, confetti ---- */
 body::before {
   content: "";
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(ellipse 80% 55% at 50% 0%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 70%);
 }
 .hero { overflow: hidden; }
 .sparkles { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; contain: strict; }
-/* iPhone Safari: fade the effects out under the top and bottom browser bars. */
+/* iPhone Safari: keep the fixed layer off the screen edges, otherwise iOS 26 paints its top and
+   bottom bars as solid bands instead of letting the page show through, and fade the effects out. */
 @supports (-webkit-touch-callout: none) {
   .sparkles {
-    --fade-top: calc(env(safe-area-inset-top, 0px) + 90px);
-    --fade-bottom: calc(env(safe-area-inset-bottom, 0px) + 110px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    inset: 48px 0 64px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60px, #000 calc(100% - 70px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 60px, #000 calc(100% - 70px), transparent);
   }
 }
 .sparkle {
