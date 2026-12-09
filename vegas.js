@@ -304,7 +304,8 @@ for (let i = 0; i < BULB_COUNT; i++) {
   bulbs.append(bulb);
 }
 const sparkles = document.querySelector(".sparkles");
-for (let i = 0; i < 40; i++) {
+const small = matchMedia("(max-width: 700px)").matches;
+for (let i = 0; i < (small ? 22 : 40); i++) {
   const sparkle = document.createElement("i");
   sparkle.className = "sparkle";
   sparkle.style.cssText = `--x:${Math.random() * 100}%;--y:${Math.random() * 100}%;--s:${6 + Math.random() * 12}px;--d:${2.5 + Math.random() * 3}s;--delay:${-Math.random() * 5}s`;
@@ -321,7 +322,7 @@ if ("IntersectionObserver" in window && !calm) {
 }
 
 // Drifting card suits behind the hero.
-for (let i = 0; i < 14; i++) {
+for (let i = 0; i < (small ? 8 : 14); i++) {
   const suit = document.createElement("span");
   suit.className = "suit-float";
   suit.textContent = "♠♥♣♦"[i % 4];
